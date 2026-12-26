@@ -9,20 +9,24 @@ from pathlib import Path
 from .data import ROOT
 from .evaluate import RUNS
 from .questions import CATEGORIES
+from .site import FONTS
 
 CHART_JS = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
 CSS = """
-:root{--bg:#f6f7f9;--card:#fff;--ink:#14171c;--muted:#5f6672;--line:#e3e5e8;--accent:#3355ff;--good:#16803c;--bad:#c22d2d;--warn:#b45309}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1114;--card:#171a1f;--ink:#eceef1;--muted:#9aa1ab;--line:#272c33;--accent:#7f9bff;--good:#4ade80;--bad:#f87171;--warn:#fbbf24}}
-*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 Inter,system-ui,-apple-system,sans-serif}
-main{max-width:1120px;margin:0 auto;padding:32px 16px 64px}h1{font-size:28px;margin:0 0 4px;letter-spacing:-.02em}h2{font-size:17px;margin:0 0 8px}
-.sub,.note{color:var(--muted)}.note{font-size:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px;min-width:0}
-table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
-.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.fix{background:color-mix(in srgb,var(--good) 14%,transparent)}
-.reg{background:color-mix(in srgb,var(--bad) 14%,transparent)}code,pre{font:12px/1.45 ui-monospace,Menlo,monospace}
-pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0}
-.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.grid .card{margin-top:0}
+:root{--bg:#F2F5F9;--card:#fff;--ink:#0F1A2E;--muted:#56617A;--line:#D3DAE5;--accent:#2F5BD3;--good:#18794E;--bad:#D92D20}
+*{box-sizing:border-box}html,body{overflow-x:hidden}body{margin:0;color:var(--ink);font:15px/1.55 'Archivo',system-ui,sans-serif;
+background-color:var(--bg);background-image:linear-gradient(#E2E8F0 1px,transparent 1px),linear-gradient(90deg,#E2E8F0 1px,transparent 1px);background-size:28px 28px}
+main{max-width:1160px;margin:0 auto;padding:40px 24px 72px}
+h1{font-weight:850;font-size:clamp(34px,5vw,56px);line-height:1;letter-spacing:-.03em;margin:0 0 10px;font-variation-settings:'wdth' 118}
+h2{font-weight:800;font-size:22px;margin:0 0 10px;font-variation-settings:'wdth' 112}
+.sub,.note{color:var(--muted)}.note{font-size:13.5px}.card{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:20px;margin-top:18px;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;border-bottom:1.5px solid var(--ink)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.scroll{overflow-x:auto}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}.fix{background:color-mix(in srgb,var(--good) 12%,transparent)}
+.reg{background:color-mix(in srgb,var(--bad) 12%,transparent)}code,pre{font:12.5px/1.5 'JetBrains Mono',ui-monospace,monospace}
+pre{white-space:pre-wrap;background:#0F1A2E;color:#E6ECF5;border-radius:8px;padding:10px 12px;margin:6px 0}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}.grid .card{margin-top:0}
+.back{display:inline-block;margin-bottom:22px;font-weight:700;text-decoration:none;color:var(--ink)}
 """
 
 
@@ -82,8 +86,9 @@ def render(run_ids: list[str] | None = None, out: Path | None = None) -> Path:
         for x in last if not x["correct"]) or "<p class=note>No failures in this run.</p>"
 
     page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Analyst Agent Bench</title><style>{CSS}</style></head><body><main>
-<h1>Analyst Agent Bench</h1>
+<title>Run report · Analyst Agent Bench</title>{FONTS}<style>{CSS}</style></head><body><main>
+<a class="back" href="index.html">Analyst Agent Bench</a>
+<h1>Run report</h1>
 <p class=sub>How often does an AI data analyst get the right number? 48 business questions over an 8-table SaaS warehouse, scored by executing the agent's SQL against gold answers.</p>
 <div class=card><h2>Runs</h2><div class=scroll><table>
 <tr><th>Run</th><th class=n>Accuracy (95% CI)</th><th class=n>Correct</th><th class=n>$/question</th><th class=n>$/correct</th><th class=n>Latency p50/p95</th><th class=n>Tool calls</th><th class=n>Self-corrected</th><th class=n>Cache hits</th></tr>
@@ -97,7 +102,7 @@ def render(run_ids: list[str] | None = None, out: Path | None = None) -> Path:
 </main><script src="{CHART_JS}"></script><script>
 const cs=getComputedStyle(document.documentElement),c=v=>cs.getPropertyValue(v).trim();
 Chart.defaults.color=c('--muted');Chart.defaults.borderColor=c('--line');
-const cfg={json.dumps(chart)};const pal=['#9aa1ab',c('--accent'),'#d97706','#0f766e','#9333ea'];
+const cfg={json.dumps(chart)};const pal=['#9AA3B5','#2F5BD3','#18794E','#D92D20','#7A4CC2'];
 cfg.data.datasets.forEach((d,i)=>{{d.backgroundColor=pal[i%pal.length]}});new Chart(document.getElementById('cat'),cfg);
 </script></body></html>"""
     out.write_text(page)

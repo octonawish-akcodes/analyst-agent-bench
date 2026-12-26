@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 
-from . import agent, data, evaluate, report, server
+from . import agent, data, evaluate, report, server, site
 
 
 def main() -> None:
@@ -39,10 +39,10 @@ def main() -> None:
     elif args.cmd == "eval":
         out = evaluate.evaluate(args.variant, args.model, args.effort,
                                 args.only.split(",") if args.only else None, args.workers, args.label)
-        print("report:", report.render())
+        print("report:", report.render(), "site:", site.render())
         print("run saved to", out)
     elif args.cmd == "report":
-        print(report.render(args.runs or None))
+        print(report.render(args.runs or None), site.render())
     elif args.cmd == "ask":
         run = agent.run(args.question, variant=args.variant)
         for st in run.steps:

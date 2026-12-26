@@ -5,6 +5,8 @@ Every company wants "AI that talks to our data", and almost nobody measures whet
 1. **An AI data analyst.** Claude with tools over a DuckDB warehouse. It explores the schema, writes SQL, fixes its own errors, and either answers, asks a clarifying question, or says the data can't answer.
 2. **The harness that grades it.** 48 business questions with gold answers. Each answer is scored by **executing the agent's SQL**, not by reading its prose. The harness also measures cost, latency and self-correction, and traces every step with OpenTelemetry.
 
+![Project site](docs/site.png)
+
 ```
 make setup && make build && make test     # 26 tests, no API key needed
 make oracle                               # harness self-check: must score 48/48
@@ -75,7 +77,10 @@ make eval
 
 Without a backend, spans are written to `runs/<run>/spans.jsonl`. In a trace backend you can sort failures by cause, for example finding every run where the first `run_sql` errored, or the questions where token use spiked.
 
-## The report
+## The site and the report
+
+`site/index.html` is the project website. Every number on it is computed from the warehouse and saved runs when it's built, so it can't drift from the code.
+
 
 `site/report.html` compares runs side by side:
 - accuracy with confidence intervals
@@ -98,7 +103,8 @@ bench/scorer.py      execution-based scoring
 bench/agent.py       the agent loop, tools, prompt variants, cost
 bench/evaluate.py    runs the test set in parallel, summary statistics
 bench/tracing.py     OpenTelemetry (OTLP or JSONL)
-bench/report.py      HTML comparison report
+bench/site.py        project website
+bench/report.py      HTML run comparison report
 bench/server.py      local web UI (web/index.html)
 tests/               26 tests
 ```
