@@ -11,7 +11,7 @@ from .evaluate import RUNS
 from .questions import CATEGORIES, QUESTIONS
 
 SITE = ROOT / "site"
-REPO_URL = "https://github.com/"  # set to the public repo once it's pushed
+REPO_URL = "https://github.com/octonawish-akcodes/analyst-agent-bench"
 FX = "JOIN fx_rates f ON f.currency = i.currency AND f.month = date_trunc('month', i.invoice_date)"
 
 CAT_NAME = {"lookup": "Lookup", "aggregation": "Aggregation", "join": "Joins", "time": "Dates and time",
