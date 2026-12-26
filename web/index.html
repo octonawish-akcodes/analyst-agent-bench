@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask Fieldnote</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14171c;--muted:#5f6672;--line:#e3e5e8;--accent:#3355ff;--bad:#c22d2d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1114;--card:#171a1f;--ink:#eceef1;--muted:#9aa1ab;--line:#272c33;--accent:#7f9bff;--bad:#f87171}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px}h1{font-size:24px;margin:0 0 4px}.muted{color:var(--muted);font-size:13px}
+form{display:flex;gap:8px;margin:18px 0}input{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+button{padding:0 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;overflow-x:auto}
+.status{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-bottom:6px}
+pre{white-space:pre-wrap;font:12.5px/1.45 ui-monospace,Menlo,monospace;margin:0}table{border-collapse:collapse;font-size:13.5px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--line);text-align:left}ol{padding-left:20px;margin:0}li{margin:3px 0;font-size:13.5px}.err{color:var(--bad)}
+</style>
+</head>
+<body><main>
+<h1>Ask Fieldnote</h1>
+<div class="muted">An AI analyst over the company warehouse. Every answer shows the SQL behind it.</div>
+<form id="f"><input id="q" placeholder="e.g. What was revenue in USD by region in 2024?" autocomplete="off"><button id="b">Ask</button></form>
+<div class="chips" id="chips"></div>
+<div id="out"></div>
+</main>
+<script>
+const ex=["What was MRR at the end of December 2025?","How many active users did we have in November 2025?","Which region grew revenue the fastest from 2024 to 2025?","What's the churn rate?","What is our Net Promoter Score?"];
+const chips=document.getElementById('chips'),out=document.getElementById('out'),q=document.getElementById('q'),b=document.getElementById('b');
+ex.forEach(t=>{const c=document.createElement('button');c.className='chip';c.type='button';c.textContent=t;c.onclick=()=>{q.value=t;ask()};chips.appendChild(c)});
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+document.getElementById('f').onsubmit=e=>{e.preventDefault();ask()};
+async function ask(){
+  if(!q.value.trim())return;b.disabled=true;out.innerHTML='<div class="card muted">Thinking… the agent is exploring the warehouse.</div>';
+  try{
+    const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q.value})});
+    const d=await r.json();if(d.error)throw new Error(d.error);
+    const a=d.answer||{};let h=`<div class="card"><span class="status">${esc(a.status||d.stop)}</span><div>${esc(a.answer_text||'No answer submitted.')}</div>
+      <div class="muted" style="margin-top:6px">${d.seconds}s · $${d.cost_usd.toFixed(4)}</div></div>`;
+    if(a.sql)h+=`<div class="card"><div class="muted">SQL</div><pre>${esc(a.sql)}</pre></div>`;
+    if(d.result)h+=`<div class="card"><table><tr>${d.result.columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr>${d.result.rows.map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    h+=`<div class="card"><div class="muted">Agent steps</div><ol>${d.steps.filter(s=>s.kind==='tool').map(s=>`<li><b>${esc(s.name)}</b> ${s.detail.sql?`<pre>${esc(s.detail.sql)}</pre>`:''}${s.detail.error?`<div class="err">${esc(s.detail.error)}</div>`:''}</li>`).join('')}</ol></div>`;
+    out.innerHTML=h;
+  }catch(e){out.innerHTML=`<div class="card err">${esc(e.message)}</div>`}
+  b.disabled=false;
+}
+</script>
+</body>
+</html>

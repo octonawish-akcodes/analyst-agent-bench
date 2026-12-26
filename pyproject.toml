@@ -1,0 +1,12 @@
+[project]
+name = "analyst-agent-bench"
+version = "0.1.0"
+description = "An AI data analyst (Claude + tools over DuckDB) and the eval harness that measures how often it gets the right number."
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "duckdb>=1.1", "sqlglot", "anthropic>=2.0", "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
